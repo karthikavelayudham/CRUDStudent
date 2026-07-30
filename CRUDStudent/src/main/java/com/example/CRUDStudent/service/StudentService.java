@@ -1,52 +1,70 @@
 package com.example.CRUDStudent.service;
 
-
-
-import java.util.List;
-
+import com.example.CRUDStudent.entity.Course;
+import com.example.CRUDStudent.entity.Student;
 import com.example.CRUDStudent.repository.StudentRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import com.example.CRUDStudent.entity.Student;
-import com.example.CRUDStudent.repository.StudentRepository;
+import java.util.List;
 
 @Service
 public class StudentService {
 
     @Autowired
-    StudentRepository repository;
+    private StudentRepository studentRepository;
 
-    public Student saveStudent(Student student){
-        return repository.save(student);
-    }
+    // Add Student
+    public Student saveStudent(Student student) {
 
-    public List<Student> getAllStudents(){
-        return repository.findAll();
-    }
-
-    public Student getStudentById(Long id){
-        return repository.findById(id).orElse(null);
-    }
-
-    public Student updateStudent(Long id, Student student){
-
-        Student existing = repository.findById(id).orElse(null);
-
-        if(existing!=null){
-            existing.setName(student.getName());
-            existing.setDepartment(student.getDepartment());
-            existing.setAge(student.getAge());
-
-            return repository.save(existing);
+        // Set the student reference in each course
+        if (student.getCourses() != null) {
+            for (Course course : student.getCourses()) {
+                course.setStudent(student);
+            }
         }
 
-        return null;
+        return studentRepository.save(student);
     }
 
-    public String deleteStudent(Long id){
-        repository.deleteById(id);
-        return "Student Deleted Successfully";
+    // Get All Students
+    public List<Student> getAllStudents() {
+        return studentRepository.findAll();
     }
 
+    // Get Student By ID
+    public Student getStudentById(Long id) {
+        return studentRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Student not found with ID : " + id));
+    }
+
+    // Update Student
+    public Student updateStudent(Long id, Student student) {
+
+        Student existingStudent = getStudentById(id);
+
+        existingStudent.setName(student.getName());
+        existingStudent.setEmail(student.getEmail());
+
+        existingStudent.getCourses().clear();
+
+        if (student.getCourses() != null) {
+            for (Course course : student.getCourses()) {
+                course.setStudent(existingStudent);
+                existingStudent.getCourses().add(course);
+            }
+        }
+
+        return studentRepository.save(existingStudent);
+    }
+
+    // Delete Student
+    public String deleteStudent(Long id) {
+
+        Student student = getStudentById(id);
+
+        studentRepository.delete(student);
+
+        return "Student deleted successfully.";
+    }
 }
