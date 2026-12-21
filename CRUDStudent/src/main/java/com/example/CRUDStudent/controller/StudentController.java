@@ -14,32 +14,39 @@ public class StudentController {
     @Autowired
     private StudentService studentService;
 
-    // Add Student
+    // Create
     @PostMapping
     public Student addStudent(@RequestBody Student student) {
         return studentService.saveStudent(student);
     }
 
-    // Get All Students
+    // Read All
     @GetMapping
     public List<Student> getAllStudents() {
         return studentService.getAllStudents();
     }
 
-    // Get Student By ID
+    // Read By ID
     @GetMapping("/{id}")
     public Student getStudentById(@PathVariable Long id) {
         return studentService.getStudentById(id);
     }
 
-    // Update Student
+    // Update
     @PutMapping("/{id}")
-    public Student updateStudent(@PathVariable Long id,
-                                 @RequestBody Student student) {
+    public Student updateStudent(
+            @PathVariable Long id,
+            @RequestBody Student student) {
         return studentService.updateStudent(id, student);
     }
+    // Partially Update Student
+    @PatchMapping("/{id}")
+    public Student patchStudent(@PathVariable Long id,
+                                @RequestBody Student student) {
+        return studentService.patchStudent(id, student);
+    }
 
-    // Delete Student
+    // Delete
     @DeleteMapping("/{id}")
     public String deleteStudent(@PathVariable Long id) {
         return studentService.deleteStudent(id);

@@ -1,6 +1,5 @@
 package com.example.CRUDStudent.service;
 
-import com.example.CRUDStudent.entity.Course;
 import com.example.CRUDStudent.entity.Student;
 import com.example.CRUDStudent.repository.StudentRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,57 +13,65 @@ public class StudentService {
     @Autowired
     private StudentRepository studentRepository;
 
-    // Add Student
+    // Create
     public Student saveStudent(Student student) {
-
-        // Set the student reference in each course
-        if (student.getCourses() != null) {
-            for (Course course : student.getCourses()) {
-                course.setStudent(student);
-            }
-        }
-
         return studentRepository.save(student);
     }
 
-    // Get All Students
+    // Read All
     public List<Student> getAllStudents() {
         return studentRepository.findAll();
     }
 
-    // Get Student By ID
+    // Read By ID
     public Student getStudentById(Long id) {
         return studentRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Student not found with ID : " + id));
+                .orElseThrow(() ->
+                        new RuntimeException("Student not found"));
     }
 
-    // Update Student
+    // Update
     public Student updateStudent(Long id, Student student) {
 
         Student existingStudent = getStudentById(id);
 
         existingStudent.setName(student.getName());
         existingStudent.setEmail(student.getEmail());
+        existingStudent.setDepartment(student.getDepartment());
 
-        existingStudent.getCourses().clear();
+        return studentRepository.save(existingStudent);
+    }
+    public Student patchStudent(Long id, Student updatedStudent) {
 
-        if (student.getCourses() != null) {
-            for (Course course : student.getCourses()) {
-                course.setStudent(existingStudent);
-                existingStudent.getCourses().add(course);
-            }
+        Student existingStudent = studentRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Student not found"));
+
+        if (updatedStudent.getName() != null) {
+            existingStudent.setName(updatedStudent.getName());
+        }
+
+        if (updatedStudent.getEmail() != null) {
+            existingStudent.setEmail(updatedStudent.getEmail());
+        }
+
+        if (updatedStudent.getDepartment() != null) {
+            existingStudent.setDepartment(updatedStudent.getDepartment());
+        }
+
+        if (updatedStudent.getAge() != null) {
+            existingStudent.setAge(updatedStudent.getAge());
         }
 
         return studentRepository.save(existingStudent);
     }
 
-    // Delete Student
+    // Delete
     public String deleteStudent(Long id) {
 
         Student student = getStudentById(id);
 
         studentRepository.delete(student);
 
-        return "Student deleted successfully.";
+        return "Student deleted successfully";
     }
 }
